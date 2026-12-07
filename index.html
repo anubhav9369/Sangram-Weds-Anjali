@@ -157,9 +157,82 @@
   .gate.open .gate-seal{opacity:0}
   .gate.gone{display:none}
 
+  /* ---------- Motion & celebration ---------- */
+  body{overflow-x:hidden}
+  header{position:relative}
+  #petals{position:fixed;inset:0;z-index:60;pointer-events:none}
+  .countdown,.venue{position:relative;overflow:hidden}
+  .count-cell b{transition:transform .18s ease}
+
+  /* Gold shimmer on the couple names */
+  h1.names,.save .s-names{
+    background:linear-gradient(100deg,#4a3220 15%,#a87f2d 38%,#e9c767 50%,#a87f2d 62%,#4a3220 85%);
+    background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:shimmer 7s linear infinite;
+  }
+  @keyframes shimmer{to{background-position:-200% 0}}
+
+  /* Hanging lanterns */
+  .lantern{position:absolute;top:-6px;width:30px;z-index:2;transform-origin:top center;animation:sway 4.5s ease-in-out infinite alternate}
+  .lantern.l1{left:5%}
+  .lantern.l2{right:5%;animation-delay:-2.2s}
+  .lantern .string{width:1px;height:34px;background:var(--gold);margin:0 auto}
+  .lantern .body{
+    width:30px;height:44px;margin:0 auto;border-radius:6px 6px 12px 12px;
+    background:linear-gradient(180deg,#e9c767,#b8860b);
+    box-shadow:0 0 18px rgba(201,162,39,.55),inset 0 0 0 2px rgba(255,253,246,.5);
+    position:relative;
+  }
+  .lantern .body::after{content:"";position:absolute;inset:8px 7px;border:1px solid rgba(255,253,246,.65);border-radius:4px 4px 9px 9px}
+  .lantern .tassel{width:2px;height:16px;background:var(--gold-deep);margin:2px auto 0}
+  @keyframes sway{from{transform:rotate(-3.5deg)}to{transform:rotate(3.5deg)}}
+
+  /* Scrolling ribbon */
+  .ribbon{background:linear-gradient(90deg,var(--gold-deep),var(--gold),var(--gold-deep));color:#fffdf6;overflow:hidden;padding:13px 0;white-space:nowrap}
+  .ribbon-track{display:inline-block;animation:scroll 26s linear infinite}
+  .ribbon-track span{font-family:'Cinzel',serif;font-size:12px;letter-spacing:.3em;text-transform:uppercase;padding:0 16px}
+  @keyframes scroll{to{transform:translateX(-50%)}}
+
+  /* Slow-spinning mandala backdrop */
+  .mandala{position:absolute;width:340px;height:340px;opacity:.10;pointer-events:none;animation:spin 70s linear infinite}
+  .mandala.m1{right:-80px;top:-70px}
+  .mandala.m2{left:-80px;bottom:-90px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* Event cards: corner flourishes + lift */
+  .event{transition:transform .35s ease,box-shadow .35s ease}
+  .event::before,.event::after{content:"";position:absolute;width:26px;height:26px;border:2px solid var(--gold);opacity:.75;pointer-events:none}
+  .event::before{top:8px;left:8px;border-right:none;border-bottom:none}
+  .event::after{bottom:8px;right:8px;border-left:none;border-top:none}
+  .event:hover{transform:translateY(-6px);box-shadow:0 18px 34px rgba(138,106,31,.22)}
+
+  /* Diyas with flickering flames */
+  .diyas{display:flex;justify-content:center;gap:24px;margin-bottom:24px}
+  .diya{width:54px;height:26px;background:linear-gradient(180deg,#c98f2e,#8a6a1f);border-radius:4px 4px 27px 27px;position:relative;box-shadow:0 6px 14px rgba(74,50,32,.25)}
+  .diya .flame{
+    position:absolute;left:50%;top:-17px;width:14px;height:21px;
+    background:radial-gradient(circle at 50% 82%,#fff6c9,#ffb347 55%,#ff7b00);
+    border-radius:50% 50% 50% 50%/62% 62% 38% 38%;
+    transform:translateX(-50%);transform-origin:50% 100%;
+    animation:flick .9s ease-in-out infinite alternate;
+    box-shadow:0 0 14px rgba(255,179,71,.8);
+  }
+  .diya:nth-child(2) .flame{animation-delay:-.3s}
+  .diya:nth-child(3) .flame{animation-delay:-.6s}
+  .diya:nth-child(4) .flame{animation-delay:-.15s}
+  .diya:nth-child(5) .flame{animation-delay:-.45s}
+  @keyframes flick{from{transform:translateX(-50%) scale(1) rotate(-2.5deg)}to{transform:translateX(-50%) scale(1.14,1.22) rotate(2.5deg)}}
+
+  @media (prefers-reduced-motion: reduce){
+    .gate-seal .seal,.mandala,.ribbon-track,.lantern,.diya .flame{animation:none!important}
+    h1.names,.save .s-names{animation:none!important}
+    #petals{display:none}
+  }
+
 </style>
 </head>
 <body class="locked">
+<canvas id="petals" aria-hidden="true"></canvas>
 <noscript><style>.gate{display:none}body.locked{overflow:auto}</style></noscript>
 
 <!-- Opening doors -->
@@ -177,6 +250,8 @@
 </div>
 
 <header class="wrap reveal vis">
+  <div class="lantern l1" aria-hidden="true"><div class="string"></div><div class="body"></div><div class="tassel"></div></div>
+  <div class="lantern l2" aria-hidden="true"><div class="string"></div><div class="body"></div><div class="tassel"></div></div>
   <div class="ganesh-frame"><img src="assets/ganesh.png" alt="Lord Ganesh"></div>
   <p class="om">Om Shree Ganeshay Namah</p>
   <p class="together">Together with their families</p>
@@ -190,7 +265,10 @@
   </div>
 </header>
 
+<div class="ribbon" aria-hidden="true"><div class="ribbon-track"><span>Sangram &#10084; Anjali &#10022; 10 December 2026 &#10022; KPR Royal Palace, Barabanki &#10022; </span><span>Sangram &#10084; Anjali &#10022; 10 December 2026 &#10022; KPR Royal Palace, Barabanki &#10022; </span><span>Sangram &#10084; Anjali &#10022; 10 December 2026 &#10022; KPR Royal Palace, Barabanki &#10022; </span><span>Sangram &#10084; Anjali &#10022; 10 December 2026 &#10022; KPR Royal Palace, Barabanki &#10022; </span></div></div>
+
 <section class="countdown reveal">
+  <div class="mandala m1" aria-hidden="true"><svg viewBox="0 0 200 200" width="100%" height="100%"><g fill="none" stroke="#a87f2d" stroke-width="1"><circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="78"/><circle cx="100" cy="100" r="58"/><circle cx="100" cy="100" r="34"/><circle cx="100" cy="100" r="12"/><g><ellipse cx="100" cy="42" rx="14" ry="26"/><ellipse cx="100" cy="42" rx="14" ry="26" transform="rotate(30 100 100)"/><ellipse cx="100" cy="42" rx="14" ry="26" transform="rotate(60 100 100)"/><ellipse cx="100" cy="42" rx="14" ry="26" transform="rotate(90 100 100)"/><ellipse cx="100" cy="42" rx="14" ry="26" transform="rotate(120 100 100)"/><ellipse cx="100" cy="42" rx="14" ry="26" transform="rotate(150 100 100)"/><ellipse cx="100" cy="42" rx="14" ry="26" transform="rotate(180 100 100)"/><ellipse cx="100" cy="42" rx="14" ry="26" transform="rotate(210 100 100)"/><ellipse cx="100" cy="42" rx="14" ry="26" transform="rotate(240 100 100)"/><ellipse cx="100" cy="42" rx="14" ry="26" transform="rotate(270 100 100)"/><ellipse cx="100" cy="42" rx="14" ry="26" transform="rotate(300 100 100)"/><ellipse cx="100" cy="42" rx="14" ry="26" transform="rotate(330 100 100)"/></g></g></svg></div>
   <div class="wrap">
     <p class="eyebrow">Counting down to the wedding</p>
     <div class="count-grid">
@@ -211,7 +289,7 @@
   </div>
   <div class="divider"><span>&#10022;</span></div>
   <div class="events">
-    <div class="event">
+    <div class="event reveal">
       <span class="tag done">Celebrated</span>
       <p class="e-date">Saturday &middot; 5 Dec 2026</p>
       <h3>Tilkotsava</h3>
@@ -219,21 +297,21 @@
       <p class="e-venue">Vill Motinagar, Post Budhera,<br>Barabanki</p>
       <p class="e-honour">Honouring our Groom &middot; Sangram Singh</p>
     </div>
-    <div class="event">
+    <div class="event reveal">
       <p class="e-date">Tuesday &middot; 8 Dec 2026</p>
       <h3>Mehndi</h3>
       <p class="e-time">at 8 PM</p>
       <p class="e-venue">Vill Motinagar, Post Budhera,<br>Barabanki</p>
       <p class="e-honour">Honouring our Groom &amp; Bride</p>
     </div>
-    <div class="event">
+    <div class="event reveal">
       <p class="e-date">Wednesday &middot; 9 Dec 2026</p>
       <h3>Haldi</h3>
       <p class="e-time">at 8 PM</p>
       <p class="e-venue">Vill Motinagar, Post Budhera,<br>Barabanki</p>
       <p class="e-honour">Honouring our Groom &amp; Bride</p>
     </div>
-    <div class="event wedding">
+    <div class="event wedding reveal">
       <p class="e-date">Thursday &middot; 10 Dec 2026</p>
       <h3>The Wedding</h3>
       <p class="e-time">at 8 PM</p>
@@ -244,6 +322,7 @@
 </section>
 
 <section class="venue reveal">
+  <div class="mandala m2" aria-hidden="true"><svg viewBox="0 0 200 200" width="100%" height="100%"><g fill="none" stroke="#a87f2d" stroke-width="1"><circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="78"/><circle cx="100" cy="100" r="58"/><circle cx="100" cy="100" r="34"/><circle cx="100" cy="100" r="12"/><g><ellipse cx="100" cy="42" rx="14" ry="26"/><ellipse cx="100" cy="42" rx="14" ry="26" transform="rotate(30 100 100)"/><ellipse cx="100" cy="42" rx="14" ry="26" transform="rotate(60 100 100)"/><ellipse cx="100" cy="42" rx="14" ry="26" transform="rotate(90 100 100)"/><ellipse cx="100" cy="42" rx="14" ry="26" transform="rotate(120 100 100)"/><ellipse cx="100" cy="42" rx="14" ry="26" transform="rotate(150 100 100)"/><ellipse cx="100" cy="42" rx="14" ry="26" transform="rotate(180 100 100)"/><ellipse cx="100" cy="42" rx="14" ry="26" transform="rotate(210 100 100)"/><ellipse cx="100" cy="42" rx="14" ry="26" transform="rotate(240 100 100)"/><ellipse cx="100" cy="42" rx="14" ry="26" transform="rotate(270 100 100)"/><ellipse cx="100" cy="42" rx="14" ry="26" transform="rotate(300 100 100)"/><ellipse cx="100" cy="42" rx="14" ry="26" transform="rotate(330 100 100)"/></g></g></svg></div>
   <div class="wrap">
     <p class="eyebrow">The Venue</p>
     <h2>Where We Celebrate</h2>
@@ -261,6 +340,13 @@
 </section>
 
 <footer>
+  <div class="diyas" aria-hidden="true">
+    <div class="diya"><div class="flame"></div></div>
+    <div class="diya"><div class="flame"></div></div>
+    <div class="diya"><div class="flame"></div></div>
+    <div class="diya"><div class="flame"></div></div>
+    <div class="diya"><div class="flame"></div></div>
+  </div>
   <p>Sangram &amp; Anjali</p>
   <p class="f-sub">10 December 2026 &middot; Barabanki &middot; With love and blessings</p>
 </footer>
@@ -295,8 +381,46 @@
     document.getElementById('cd-h').textContent = String(h).padStart(2,'0');
     document.getElementById('cd-m').textContent = String(m).padStart(2,'0');
     document.getElementById('cd-s').textContent = String(s).padStart(2,'0');
+    var sEl = document.getElementById('cd-s');
+    sEl.style.transform = 'scale(1.14)';
+    setTimeout(function(){ sEl.style.transform = 'scale(1)'; }, 180);
   }
   tick(); setInterval(tick, 1000);
+
+  // Staggered entrance for the event cards
+  document.querySelectorAll('.event.reveal').forEach(function(el, i){
+    el.style.transitionDelay = (i * 130) + 'ms';
+  });
+
+  // Falling golden petals + sparkles
+  (function(){
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var cv = document.getElementById('petals'), ctx = cv.getContext('2d'), W, H;
+    function size(){ W = cv.width = innerWidth; H = cv.height = innerHeight; }
+    size(); addEventListener('resize', size);
+    var COLORS = ['#d4af37','#c9a227','#e9c767','#b8860b'];
+    var petals = [];
+    for(var i = 0; i < 34; i++){
+      petals.push({x: Math.random()*innerWidth, y: Math.random()*innerHeight,
+        r: 4 + Math.random()*7, s: .35 + Math.random()*.8,
+        sw: .4 + Math.random()*1.2, ph: Math.random()*6.28,
+        rot: Math.random()*6.28, vr: (Math.random()-.5)*.012,
+        c: COLORS[i % 4], o: .3 + Math.random()*.4});
+    }
+    (function draw(){
+      ctx.clearRect(0, 0, W, H);
+      for(var i = 0; i < petals.length; i++){
+        var p = petals[i];
+        p.y += p.s; p.x += Math.sin(p.ph += .008) * p.sw * .4; p.rot += p.vr;
+        if(p.y > H + 14){ p.y = -14; p.x = Math.random()*W; }
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.globalAlpha = p.o; ctx.fillStyle = p.c;
+        ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * .55, 0, 0, 6.283); ctx.fill();
+        ctx.restore();
+      }
+      requestAnimationFrame(draw);
+    })();
+  })();
 
   // Scroll reveal
   var obs = new IntersectionObserver(function(es){
