@@ -115,9 +115,66 @@
   footer{text-align:center;padding:26px 20px 40px;border-top:1px solid var(--line)}
   footer p{font-family:'Cinzel',serif;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--brown-soft)}
   footer .f-sub{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;letter-spacing:0;text-transform:none;margin-top:8px;color:var(--gold-deep)}
+
+  /* ---------- Opening doors ---------- */
+  body.locked{overflow:hidden}
+  .gate{position:fixed;inset:0;z-index:100;perspective:1400px;cursor:pointer;background:#efe6cf}
+  .door{
+    position:absolute;top:0;bottom:0;width:50.5%;
+    background:
+      radial-gradient(circle at 50% 42%,rgba(168,127,45,.16),transparent 42%),
+      repeating-linear-gradient(90deg,rgba(168,127,45,.10) 0 2px,transparent 2px 26px),
+      linear-gradient(160deg,#fbf4e2,#f1e5c8);
+    border:1px solid var(--line);
+    transition:transform 1.5s cubic-bezier(.7,0,.3,1);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .door-left{left:0;transform-origin:left center;border-right:2px solid var(--gold)}
+  .door-right{right:0;transform-origin:right center;border-left:2px solid var(--gold)}
+  .door .panel{
+    width:74%;height:78%;border:1px solid var(--gold);border-radius:8px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    background:rgba(255,253,246,.5);text-align:center;padding:16px;
+  }
+  .door .panel .dm{font-family:'Great Vibes',cursive;font-size:clamp(26px,6vw,40px);color:var(--gold-deep)}
+  .door .panel .dl{font-family:'Cinzel',serif;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--brown-soft)}
+  .door .panel .dline{width:44px;height:1px;background:var(--gold)}
+  .gate-seal{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;text-align:center;
+    transition:opacity .5s ease;
+  }
+  .gate-seal .seal{
+    width:118px;height:118px;margin:0 auto;border-radius:50%;background:var(--ivory);
+    border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;
+    box-shadow:0 10px 30px rgba(74,50,32,.25);animation:pulse 2.2s ease-in-out infinite;
+  }
+  .gate-seal .seal b{font-family:'Cinzel',serif;font-size:30px;color:var(--gold-deep)}
+  .gate-seal p{font-family:'Cinzel',serif;font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--brown);margin-top:16px;text-shadow:0 1px 0 #fff}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  .gate.open{pointer-events:none}
+  .gate.open .door-left{transform:rotateY(-104deg)}
+  .gate.open .door-right{transform:rotateY(104deg)}
+  .gate.open .gate-seal{opacity:0}
+  .gate.gone{display:none}
+
 </style>
 </head>
-<body>
+<body class="locked">
+<noscript><style>.gate{display:none}body.locked{overflow:auto}</style></noscript>
+
+<!-- Opening doors -->
+<div class="gate" id="gate" role="button" aria-label="Tap to open the invitation">
+  <div class="door door-left"><div class="panel">
+    <div class="dm">Sangram</div><div class="dline"></div><div class="dl">The Groom</div>
+  </div></div>
+  <div class="door door-right"><div class="panel">
+    <div class="dm">Anjali</div><div class="dline"></div><div class="dl">The Bride</div>
+  </div></div>
+  <div class="gate-seal">
+    <div class="seal"><b>S &amp; A</b></div>
+    <p>Tap to open</p>
+  </div>
+</div>
 
 <header class="wrap reveal vis">
   <div class="ganesh-frame"><img src="assets/ganesh.png" alt="Lord Ganesh"></div>
@@ -209,6 +266,22 @@
 </footer>
 
 <script>
+  // Opening doors — tap to open, then the sections follow
+  (function(){
+    var gate = document.getElementById('gate');
+    var opened = false;
+    function openGate(){
+      if(opened) return; opened = true;
+      gate.classList.add('open');
+      setTimeout(function(){
+        gate.classList.add('gone');
+        document.body.classList.remove('locked');
+        window.scrollTo(0, 0);
+      }, 1600);
+    }
+    gate.addEventListener('click', openGate);
+  })();
+
   // Countdown to the wedding: 10 Dec 2026, 8 PM IST
   var target = new Date('2026-12-10T20:00:00+05:30').getTime();
   function tick(){
