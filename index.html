@@ -229,6 +229,17 @@
     #petals{display:none}
   }
 
+  /* Music toggle */
+  .music-btn{
+    position:fixed;right:18px;bottom:18px;z-index:70;width:50px;height:50px;border-radius:50%;
+    border:1px solid var(--gold);background:rgba(255,253,246,.94);color:var(--gold-deep);
+    font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 8px 22px rgba(74,50,32,.25);transition:transform .25s ease;
+  }
+  .music-btn:hover{transform:scale(1.08)}
+  .music-btn.playing{animation:musicsway 2.4s ease-in-out infinite}
+  @keyframes musicsway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+
 </style>
 </head>
 <body class="locked">
@@ -351,6 +362,9 @@
   <p class="f-sub">10 December 2026 &middot; Barabanki &middot; With love and blessings</p>
 </footer>
 
+<audio id="bg-music" src="assets/jashn-e-bahaaraa-flute.mp3" loop preload="auto"></audio>
+<button class="music-btn" id="music-btn" aria-label="Play or pause wedding music">&#9834;</button>
+
 <script>
   // Opening doors — tap to open, then the sections follow
   (function(){
@@ -359,6 +373,12 @@
     function openGate(){
       if(opened) return; opened = true;
       gate.classList.add('open');
+      // Start the flute music on the opening tap (a user gesture, so playback is allowed)
+      var music = document.getElementById('bg-music');
+      var btn = document.getElementById('music-btn');
+      music.play().then(function(){
+        btn.classList.add('playing'); btn.innerHTML = '&#10074;&#10074;';
+      }).catch(function(){ /* stays paused until the button is tapped */ });
       setTimeout(function(){
         gate.classList.add('gone');
         document.body.classList.remove('locked');
@@ -366,6 +386,22 @@
       }, 1600);
     }
     gate.addEventListener('click', openGate);
+  })();
+
+  // Music toggle button
+  (function(){
+    var music = document.getElementById('bg-music');
+    var btn = document.getElementById('music-btn');
+    btn.addEventListener('click', function(){
+      if(music.paused){
+        music.play().then(function(){
+          btn.classList.add('playing'); btn.innerHTML = '&#10074;&#10074;';
+        }).catch(function(){});
+      } else {
+        music.pause();
+        btn.classList.remove('playing'); btn.innerHTML = '&#9834;';
+      }
+    });
   })();
 
   // Countdown to the wedding: 10 Dec 2026, 8 PM IST
